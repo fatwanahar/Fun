@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainstation Cargo Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #10b981;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            background: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.875rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem 1.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 5px; }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.625rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .building-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .bldg-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bldg-card:hover { border-color: var(--primary); background: #f5f3ff; }
+        .bldg-card.active { border-color: var(--primary); background: #eff6ff; }
+        .bldg-card input { width: 18px; height: 18px; margin: 0; }
+        .bldg-info b { display: block; font-size: 0.85rem; }
+        .bldg-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Wagon Table Header - Now visible for the user */
+        .wagon-table-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 40px;
+            gap: 1rem;
+            padding: 0 0.5rem 0.5rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .wagon-table-header span {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .wagon-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 40px;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+            background: #f8fafc;
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .btn-add {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.875rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-add:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        .btn-del {
+            background: white;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .btn-del:hover { background: #fee2e2; }
+
+        .int-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px dashed var(--border);
+        }
+
+        .int-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .int-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .int-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+        .int-value { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        .journey-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+
+        .journey-tile {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            transition: 0.2s;
+        }
+
+        .journey-tile:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+        .j-time { font-weight: 800; font-size: 1rem; color: var(--text-main); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--bg); display: flex; justify-content: space-between; align-items: center; }
+        .m-row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; }
+        .m-name { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 500; }
+        .m-val { font-weight: 700; color: var(--text-main); }
+        .mat-icon { width: 20px; height: 20px; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Trainstation Cargo Calculator</h1>
+    <p>Calculate your precise material yields based on engine power, buildings, and wagon configurations.</p>
+</header>
+
+<div class="container">
+    <div class="dashboard-grid">
+        <div class="sidebar">
+            <div class="card">
+                <div class="card-title">1. Engine Details</div>
+                <div class="input-group">
+                    <div class="field">
+                        <label>Engine Era</label>
+                        <select id="locoEra" onchange="handleEraChange()">
+                            <option value="steam">Steam</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="electric">Electric</option>
+                            <option value="maglev">Maglev</option>
+                            <option value="hyperloop">Hyperloop</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Rarity</label>
+                        <select id="locoRarity" onchange="update()">
+                            <option value="common">Common</option>
+                            <option value="uncommon">Uncommon</option>
+                            <option value="grand">Grand</option>
+                            <option value="superb">Superb</option>
+                            <option value="epic">Epic</option>
+                            <option value="legendary">Legendary</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Set Bonus Percentage (%)</label>
+                    <input type="number" id="setBonus" value="0" oninput="update()" placeholder="Example: 20">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">2. Active Bonus Buildings</div>
+                <div class="building-grid">
+                    <div class="bldg-card" onclick="toggleBldg(this)"><input type="checkbox" id="containerStorage" onchange="update()"><div class="bldg-info"><b>Container Storage</b><span>+50% International (All)</span></div></div>
+                    <div class="bldg-card" onclick="toggleBldg(this)"><input type="checkbox" id="brightOffice" onchange="update()"><div class="bldg-info"><b>Bright Office</b><span>+50% Maglev Only</span></div></div>
+                    <div class="bldg-card" onclick="toggleBldg(this)"><input type="checkbox" id="brickWorkshop" onchange="update()"><div class="bldg-info"><b>Brick Workshop</b><span>+20% Steam Only</span></div></div>
+                    <div class="bldg-card" onclick="toggleBldg(this)"><input type="checkbox" id="machineOratory" onchange="update()"><div class="bldg-info"><b>Machine Oratory</b><span>+20% Diesel Only</span></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <div class="card-title">3. Wagon Configuration</div>
+                
+                <div class="wagon-table-header">
+                    <span>Material Type</span>
+                    <span>Wagon Bonus %</span>
+                    <span>Quantity</span>
+                    <span></span>
+                </div>
+
+                <div id="wagonContainer"></div>
+                <button class="btn-add" onclick="addWagonRow()">+ Add New Wagon Type</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="int-section">
+        <div class="card-title">📊 International Material Breakdown (Per Journey)</div>
+        <div class="int-grid" id="intBreakdown"></div>
+
+        <div class="card-title">🛤️ Local Destination Breakdown</div>
+        <div class="journey-grid" id="localGrid"></div>
+    </div>
+</div>
+
+<script>
+    const locoPower = {
+        steam: { common: 100, uncommon: 250, grand: 400, superb: 570, epic: 740, legendary: 910 },
+        diesel: { common: 140, uncommon: 350, grand: 560, superb: 800, epic: 1040, legendary: 1280 },
+        electric: { common: 100, uncommon: 250, grand: 400, superb: 570, epic: 740, legendary: 910 },
+        maglev: { common: 100, uncommon: 250, grand: 400, superb: 570, epic: 740, legendary: 910 },
+        hyperloop: { common: 100, uncommon: 250, grand: 400, superb: 570, epic: 740, legendary: 910 }
+    };
+
+    const materialData = {
+        "Wood": "https://static.wikia.nocookie.net/trainstation/images/f/fe/Resource_Wood.png",
+        "Nails": "https://static.wikia.nocookie.net/trainstation/images/5/5c/Resource_Nails.png",
+        "Bricks": "https://static.wikia.nocookie.net/trainstation/images/b/bf/Resource_Bricks.png",
+        "Glass": "https://static.wikia.nocookie.net/trainstation/images/8/8f/Resource_Glass.png",
+        "Fuel": "https://static.wikia.nocookie.net/trainstation/images/6/67/Resource_Fuel.png",
+        "Steel": "https://static.wikia.nocookie.net/trainstation/images/5/5c/Resource_Steel.png",
+        "Gravel": "https://static.wikia.nocookie.net/trainstation/images/2/29/Resource_Gravel.png",
+        "U-235": "https://static.wikia.nocookie.net/trainstation/images/2/2c/Resource_U-235.png",
+        "Cement": "https://static.wikia.nocookie.net/trainstation/images/b/b1/Resource_Cement.png",
+        "Rubber": "https://static.wikia.nocookie.net/trainstation/images/c/c2/Resource_Rubber.png",
+        "Carbon": "https://static.wikia.nocookie.net/trainstation/images/f/fa/Resource_Carbon.png",
+        "Titanium": "https://static.wikia.nocookie.net/trainstation/images/3/32/Resource_Titanium.png",
+        "Marble": "https://static.wikia.nocookie.net/trainstation/images/2/2d/Resource_Marble.png",
+        "Wires": "https://static.wikia.nocookie.net/trainstation/images/c/cd/Resource_Wires.png",
+        "Plastics": "https://static.wikia.nocookie.net/trainstation/images/0/05/Resource_Plastics.png",
+        "Silicon": "https://static.wikia.nocookie.net/trainstation/images/f/f1/Resource_Silicon.png",
+        "Lithium": "https://static.wikia.nocookie.net/trainstation/images/d/d8/Resource_Lithium.png",
+        "Aerogel": "https://static.wikia.nocookie.net/trainstation/images/9/95/Resource_Aerogel.png",
+        "Nanotubes": "https://static.wikia.nocookie.net/trainstation/images/5/51/Resource_Nanotubes.png",
+        "Neodymium": "https://static.wikia.nocookie.net/trainstation/images/f/f7/Resource_Neodymium.png",
+        "Wolfram": "https://static.wikia.nocookie.net/trainstation/images/a/a5/Resource_Wolfram.png",
+        "Borax": "https://static.wikia.nocookie.net/trainstation/images/1/12/Resource_Borax.png",
+        "Xenon": "https://static.wikia.nocookie.net/trainstation/images/b/b5/Resource_Xenon.png",
+        "Bismuth": "https://static.wikia.nocookie.net/trainstation/images/9/9b/Resource_Bismuth.png"
+    };
+
+    const materials = Object.keys(materialData);
+    const journeyData = [
+        { time: "5 Mins", nH: 7, h: 14 }, { time: "7 Mins", nH: 69, h: 69 }, { time: "10 Mins", nH: 10, h: 18 }, { time: "15 Mins", nH: 28, h: 0, m: true }, { time: "30 Mins", nH: 18, h: 25 }, { time: "1 Hour", nH: 27, h: 32 }, { time: "2 Hours", nH: 43, h: 43 }, { time: "3 Hours", nH: 60, h: 60 }, { time: "4 Hours", nH: 75, h: 75 }, { time: "6 Hours", nH: 100, h: 100 }, { time: "8 Hours", nH: 115, h: 115 }, { time: "10 Hours", nH: 135, h: 136 }, { time: "12 Hours", nH: 155, h: null }, { time: "18 Hours", nH: 215, h: null }, { time: "1 Day", nH: 280, h: null }, { time: "2 Days", nH: 365, h: null }, { time: "1 Week", nH: 950, h: null }
+    ];
+
+    function toggleBldg(el) {
+        const cb = el.querySelector('input'); if (event.target !== cb) cb.checked = !cb.checked;
+        el.classList.toggle('active', cb.checked); update();
+    }
+
+    function addWagonRow() {
+        const id = Date.now();
+        const html = `<div class="wagon-row" id="row-${id}">
+            <select class="w-mat" onchange="update()"></select>
+            <input type="number" class="w-pct" value="0" oninput="update()" placeholder="e.g. 150">
+            <input type="number" class="w-cnt" value="1" oninput="update()">
+            <button class="btn-del" onclick="removeRow(${id})" title="Remove Row">×</button>
+        </div>`;
+        document.getElementById('wagonContainer').insertAdjacentHTML('beforeend', html);
+        renderWagonOptions(); update();
+    }
+
+    function removeRow(id) { document.getElementById(`row-${id}`).remove(); update(); }
+    function handleEraChange() { renderWagonOptions(); update(); }
+
+    function renderWagonOptions() {
+        const era = document.getElementById('locoEra').value; const isHyp = era === 'hyperloop';
+        document.querySelectorAll('.w-mat').forEach(select => {
+            const current = select.value;
+            const list = isHyp ? materials.slice(16) : materials.slice(0, 16);
+            select.innerHTML = list.map(m => `<option value="${m}" ${m === (current || "Wood") ? 'selected' : ''}>${m}</option>`).join('');
+        });
+    }
+
+    function update() {
+        const era = document.getElementById('locoEra').value;
+        const rarity = document.getElementById('locoRarity').value;
+        const locoP = locoPower[era][rarity] / 100;
+        const setB = (parseFloat(document.getElementById('setBonus').value) || 0) / 100;
+
+        let bB = 0;
+        if (document.getElementById('containerStorage').checked) bB += 50;
+        if (era === 'maglev' && document.getElementById('brightOffice').checked) bB += 50;
+        if (era === 'steam' && document.getElementById('brickWorkshop').checked) bB += 20;
+        if (era === 'diesel' && document.getElementById('machineOratory').checked) bB += 20;
+        const bldgMult = 1 + (bB / 100);
+
+        const summary = {};
+        document.querySelectorAll('.wagon-row').forEach(row => {
+            const mat = row.querySelector('.w-mat').value;
+            const wPct = 1 + ((parseFloat(row.querySelector('.w-pct').value) || 0) / 100);
+            const wCnt = parseFloat(row.querySelector('.w-cnt').value) || 0;
+            if(!summary[mat]) summary[mat] = { int: 0, cfg: [] };
+            const intVal = (225 * wPct) * locoP * bldgMult * (1 + setB);
+            summary[mat].int += (intVal * wCnt);
+            summary[mat].cfg.push({ wPct, wCnt });
+        });
+
+        const intDisp = document.getElementById('intBreakdown');
+        intDisp.innerHTML = Object.entries(summary).map(([name, data]) => `
+            <div class="int-card">
+                <div class="int-label">${name}</div>
+                <div class="int-value"><img src="${materialData[name]}" class="mat-icon">${Math.round(data.int).toLocaleString('de-DE')}</div>
+            </div>`).join('');
+
+        const grid = document.getElementById('localGrid'); grid.innerHTML = '';
+        const journeys = (era === 'hyperloop') ? journeyData.filter(j => j.h !== null) : journeyData;
+
+        journeys.forEach(j => {
+            if (j.m && era !== 'maglev') return;
+            const yVal = (era === 'hyperloop') ? j.h : j.nH;
+            let tileHtml = `<div class="journey-tile"><div class="j-time"><span>${j.time}</span></div>`;
+            Object.entries(summary).forEach(([name, data]) => {
+                let total = 0;
+                data.cfg.forEach(c => {
+                    const localVal = (yVal * c.wPct) * locoP * (1 + setB);
+                    total += (localVal * c.wCnt);
+                });
+                tileHtml += `<div class="m-row"><div class="m-name"><img src="${materialData[name]}" class="mat-icon">${name}</div><div class="m-val">${Math.round(total).toLocaleString('de-DE')}</div></div>`;
+            });
+            grid.innerHTML += tileHtml + `</div>`;
+        });
+    }
+
+    addWagonRow();
+</script>
+</body>
+</html>
